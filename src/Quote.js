@@ -1,51 +1,8 @@
-import React, { useState, useReducer, useEffect, createContext, useContext } from "react";
+import React, { useState, useEffect } from "react";
 
-// Create a context for theme
-const ThemeContext = createContext('light');
-
-// Custom hook for quotes
-function useQuotes(initialQuotes) {
-  // State for quotes
-  const [quotes, setQuotes] = useState(initialQuotes);
-  const [currentQuote, setCurrentQuote] = useState("");
-  
-  // Function to get random quote
-  const getRandomQuote = () => {
-    const randomIndex = Math.floor(Math.random() * quotes.length);
-    return quotes[randomIndex];
-  };
-  
-  // Function to add a new quote
-  const addQuote = (newQuote) => {
-    setQuotes(prevQuotes => [...prevQuotes, newQuote]);
-  };
-  
-  // Function to show a random quote
-  const showRandomQuote = () => {
-    setCurrentQuote(getRandomQuote());
-  };
-  
-  return { quotes, currentQuote, showRandomQuote, addQuote };
-}
-
-// Reducer for favorites functionality
-const favoritesReducer = (state, action) => {
-  switch (action.type) {
-    case 'ADD_FAVORITE':
-      return [...state, action.payload];
-    case 'REMOVE_FAVORITE':
-      return state.filter(quote => quote !== action.payload);
-    case 'CLEAR_FAVORITES':
-      return [];
-    default:
-      return state;
-  }
-};
-
-// Main component
 function QuoteApp({ initialTheme = 'light' }) {
   // Default quotes
-  const defaultQuotes = [
+  const quotes = [
     "Stay hungry, stay foolish.",
     "Code is like humor. When you have to explain it, it's bad.",
     "Talk is cheap. Show me the code.",
@@ -53,16 +10,10 @@ function QuoteApp({ initialTheme = 'light' }) {
     "First, solve the problem. Then, write the code."
   ];
   
-  // Using custom hook
-  const { quotes, currentQuote, showRandomQuote, addQuote } = useQuotes(defaultQuotes);
-  
-  // Using useReducer for complex state logic
-  const [favorites, dispatch] = useReducer(favoritesReducer, []);
-  
-  // State for new quote input
+  // State variables
+  const [currentQuote, setCurrentQuote] = useState("");
+  const [favorites, setFavorites] = useState([]);
   const [newQuote, setNewQuote] = useState("");
-  
-  // State for theme
   const [theme, setTheme] = useState(initialTheme);
   
   // useEffect to demonstrate lifecycle
@@ -75,6 +26,12 @@ function QuoteApp({ initialTheme = 'light' }) {
     };
   }, []);
   
+  // Function to show a random quote
+  const showRandomQuote = () => {
+    const randomIndex = Math.floor(Math.random() * quotes.length);
+    setCurrentQuote(quotes[randomIndex]);
+  };
+  
   // Check if current quote is in favorites
   const isCurrentQuoteFavorite = currentQuote && favorites.includes(currentQuote);
   
@@ -83,9 +40,9 @@ function QuoteApp({ initialTheme = 'light' }) {
     if (!currentQuote) return;
     
     if (isCurrentQuoteFavorite) {
-      dispatch({ type: 'REMOVE_FAVORITE', payload: currentQuote });
+      setFavorites(favorites.filter(quote => quote !== currentQuote));
     } else {
-      dispatch({ type: 'ADD_FAVORITE', payload: currentQuote });
+      setFavorites([...favorites, currentQuote]);
     }
   };
   
@@ -93,7 +50,7 @@ function QuoteApp({ initialTheme = 'light' }) {
   const handleAddQuote = (e) => {
     e.preventDefault();
     if (newQuote.trim()) {
-      addQuote(newQuote);
+      quotes.push(newQuote);
       setNewQuote("");
     }
   };
@@ -124,90 +81,72 @@ function QuoteApp({ initialTheme = 'light' }) {
   };
 
   return (
-    <ThemeContext.Provider value={theme}>
-      <div style={themeStyles.container}>
-        <h1>Quote of the Session</h1>
-        
-        {/* Theme toggle button */}
-        <button 
-          style={themeStyles.button} 
-          onClick={toggleTheme}
-        >
-          Toggle {theme === 'light' ? 'Dark' : 'Light'} Mode
-        </button>
-        
-        {/* Get quote button */}
-        <button 
-          style={themeStyles.button} 
-          onClick={showRandomQuote}
-        >
-          Get Quote
-        </button>
-        
-        {/* Display current quote */}
-        {currentQuote && (
-          <div>
-            <p>"{currentQuote}"</p>
-            <button 
-              style={themeStyles.button} 
-              onClick={toggleFavorite}
-            >
-              {isCurrentQuoteFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
-            </button>
-          </div>
-        )}
-        
-        {/* Add new quote form */}
-        <form onSubmit={handleAddQuote}>
-          <h3>Add New Quote</h3>
-          <input
-            type="text"
-            value={newQuote}
-            onChange={(e) => setNewQuote(e.target.value)}
-            placeholder="Enter a new quote"
-          />
+    <div style={themeStyles.container}>
+      <h1>Quote of the Session</h1>
+      
+      {/* Theme toggle button */}
+      <button 
+        style={themeStyles.button} 
+        onClick={toggleTheme}
+      >
+        Toggle {theme === 'light' ? 'Dark' : 'Light'} Mode
+      </button>
+      
+      {/* Get quote button */}
+      <button 
+        style={themeStyles.button} 
+        onClick={showRandomQuote}
+      >
+        Get Quote
+      </button>
+      
+      {/* Display current quote */}
+      {currentQuote && (
+        <div>
+          <p>"{currentQuote}"</p>
           <button 
-            type="submit" 
-            style={themeStyles.button}
+            style={themeStyles.button} 
+            onClick={toggleFavorite}
           >
-            Add Quote
+            {isCurrentQuoteFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
           </button>
-        </form>
-        
-        {/* Favorites section */}
-        {favorites.length > 0 && (
-          <div>
-            <h3>Favorites ({favorites.length})</h3>
-            <ul>
-              {favorites.map((quote, index) => (
-                <li key={index}>"{quote}"</li>
-              ))}
-            </ul>
-            <button 
-              style={themeStyles.button}
-              onClick={() => dispatch({ type: 'CLEAR_FAVORITES' })}
-            >
-              Clear Favorites
-            </button>
-          </div>
-        )}
-        
-        {/* Using Context Consumer as an alternative way to access context */}
-        <ThemeConsumer />
-      </div>
-    </ThemeContext.Provider>
-  );
-}
-
-// Component demonstrating Context consumption
-function ThemeConsumer() {
-  // Using useContext hook to access context
-  const theme = useContext(ThemeContext);
-  
-  return (
-    <div style={{ marginTop: '20px', padding: '10px', border: '1px solid #ccc' }}>
-      <p>Current theme (from context): {theme}</p>
-      <p><small>This component demonstrates useContext hook</small></p>
+        </div>
+      )}
+      
+      {/* Add new quote form */}
+      <form onSubmit={handleAddQuote}>
+        <h3>Add New Quote</h3>
+        <input
+          type="text"
+          value={newQuote}
+          onChange={(e) => setNewQuote(e.target.value)}
+          placeholder="Enter a new quote"
+        />
+        <button 
+          type="submit" 
+          style={themeStyles.button}
+        >
+          Add Quote
+        </button>
+      </form>
+      
+      {/* Favorites section */}
+      {favorites.length > 0 && (
+        <div>
+          <h3>Favorites ({favorites.length})</h3>
+          <ul>
+            {favorites.map((quote, index) => (
+              <li key={index}>"{quote}"</li>
+            ))}
+          </ul>
+          <button 
+            style={themeStyles.button}
+            onClick={() => setFavorites([])}
+          >
+            Clear Favorites
+          </button>
+        </div>
+      )}
     </div>
   );
 }

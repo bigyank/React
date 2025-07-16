@@ -1,9 +1,7 @@
-import React, { useState, useCallback, memo } from "react";
+import React, { useState } from "react";
 
-// Child component using memo for performance optimization
-const Message = memo(({ text, importance }) => {
-  console.log("Message rendering");
-  
+// Simple child component without memo
+const Message = ({ text, importance }) => {
   // Style based on props
   const style = {
     color: importance === 'high' ? 'red' : 'black',
@@ -11,7 +9,7 @@ const Message = memo(({ text, importance }) => {
   };
   
   return <p style={style}>{text}</p>;
-});
+};
 
 // Main component with props
 function HelloReact({ 
@@ -23,12 +21,11 @@ function HelloReact({
   const [clicked, setClicked] = useState(false);
   const [clickCount, setClickCount] = useState(0);
   
-  // useCallback to prevent function recreation on every render
-  // This is important when passing callbacks to optimized child components
-  const handleClick = useCallback(() => {
+  // Simple event handler without useCallback
+  const handleClick = () => {
     setClicked(true);
     setClickCount(prevCount => prevCount + 1);
-  }, []); // Empty dependency array means this function is created once
+  };
   
   // Derived state (calculated from existing state)
   const messageImportance = clickCount > 5 ? 'high' : 'normal';
@@ -40,8 +37,7 @@ function HelloReact({
       <ul>
         <li>Props</li>
         <li>useState Hook</li>
-        <li>useCallback Hook</li>
-        <li>React.memo</li>
+        <li>Event Handlers</li>
         <li>Conditional Rendering</li>
       </ul>
       

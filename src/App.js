@@ -4,6 +4,7 @@ import ButtonCounter from './Button';
 import GreetingApp from './Greetings';
 import HelloReact from './Hello';
 import QuoteApp from './Quote';
+import JavaScriptBasics from './JavaScriptBasics';
 
 function App() {
   // State to control which component is visible
@@ -27,6 +28,7 @@ function App() {
           <button onClick={() => handleComponentChange('greeting')}>Greeting App</button>
           <button onClick={() => handleComponentChange('hello')}>Hello React</button>
           <button onClick={() => handleComponentChange('quote')}>Quote App</button>
+          <button onClick={() => handleComponentChange('js')}>JavaScript Basics</button>
         </nav>
       </header>
       
@@ -58,7 +60,7 @@ function App() {
         {(activeComponent === 'all' || activeComponent === 'hello') && (
           <section className="component-section">
             <h2>Hello React Component</h2>
-            <p>Demonstrates: Props, useCallback, React.memo, Component Composition</p>
+            <p>Demonstrates: Props, Component Composition, Conditional Rendering</p>
             <HelloReact 
               name="Beginner" 
               buttonText="Click to Learn React" 
@@ -70,8 +72,16 @@ function App() {
         {(activeComponent === 'all' || activeComponent === 'quote') && (
           <section className="component-section">
             <h2>Quote App Component</h2>
-            <p>Demonstrates: useReducer, Context API, Custom Hooks, Complex State Management</p>
+            <p>Demonstrates: useState, useEffect, Forms, List Rendering</p>
             <QuoteApp initialTheme="light" />
+          </section>
+        )}
+        
+        {(activeComponent === 'js') && (
+          <section className="component-section">
+            <h2>JavaScript Basics for React</h2>
+            <p>Essential JavaScript concepts for React development</p>
+            <JavaScriptBasics />
           </section>
         )}
       </main>
